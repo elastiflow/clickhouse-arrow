@@ -1507,11 +1507,12 @@ mod tests {
         let schema = Arc::new(Schema::new(vec![Field::new(
             "value",
             DataType::Union(
-                UnionFields::new([0_i8, 1_i8, 2_i8], vec![
+                UnionFields::try_new([0_i8, 1_i8, 2_i8], vec![
                     Field::new("Int32", DataType::Int32, false),
                     Field::new("String", DataType::Utf8, false),
                     Field::new("Nothing", DataType::Null, false),
-                ]),
+                ])
+                .unwrap(),
                 UnionMode::Dense,
             ),
             false,
@@ -1569,10 +1570,11 @@ mod tests {
         let schema = Arc::new(Schema::new(vec![Field::new(
             "value",
             DataType::Union(
-                UnionFields::new([0_i8, 1_i8], vec![
+                UnionFields::try_new([0_i8, 1_i8], vec![
                     Field::new("Int32", DataType::Int32, false),
                     Field::new("String", DataType::Utf8, false),
-                ]),
+                ])
+                .unwrap(),
                 UnionMode::Dense,
             ),
             false,

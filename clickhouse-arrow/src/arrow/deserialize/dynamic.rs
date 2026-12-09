@@ -249,10 +249,11 @@ mod tests {
         let fields = fields.into_iter().collect::<Vec<_>>();
         #[expect(clippy::cast_possible_truncation)]
         DataType::Union(
-            UnionFields::new(
+            UnionFields::try_new(
                 (0..fields.len()).map(|i| i as i8),
                 fields.into_iter().map(|(name, data_type)| Field::new(name, data_type, false)),
-            ),
+            )
+            .unwrap(),
             UnionMode::Dense,
         )
     }

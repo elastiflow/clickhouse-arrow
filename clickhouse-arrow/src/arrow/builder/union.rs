@@ -74,10 +74,11 @@ mod tests {
 
     fn dense_union_type() -> DataType {
         DataType::Union(
-            UnionFields::new([3_i8, 9_i8], vec![
+            UnionFields::try_new([3_i8, 9_i8], vec![
                 Field::new("a", DataType::Int32, false),
                 Field::new("b", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         )
     }
