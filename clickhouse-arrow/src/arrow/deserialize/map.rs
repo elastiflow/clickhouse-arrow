@@ -54,6 +54,9 @@ pub(super) async fn deserialize<R: ClickHouseRead>(
     // First get inner map fields
     let (key_type, value_type) = types;
     let (key_field, value_field) = crate::arrow::builder::map::get_map_fields(data_type)?;
+    if key_field.is_nullable() {
+        return Err(Error::ArrowDeserialize("Arrow map keys must be non-nullable".into()));
+    }
 
     let TypedBuilder::Map((key_builder, value_builder)) = builder else {
         return Err(Error::ArrowDeserialize(format!(

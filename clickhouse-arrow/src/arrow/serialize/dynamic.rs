@@ -356,10 +356,11 @@ mod tests {
 
     fn dynamic_data_type() -> DataType {
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, true),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         )
     }
@@ -505,7 +506,7 @@ mod tests {
     #[test]
     fn test_parse_dynamic_union_schema_rejects_empty_union() {
         let empty_union = DataType::Union(
-            UnionFields::new(Vec::<i8>::new(), Vec::<Field>::new()),
+            UnionFields::try_new(Vec::<i8>::new(), Vec::<Field>::new()).unwrap(),
             UnionMode::Dense,
         );
         let error = parse_dynamic_union_schema(&empty_union, DynamicPrefixState {
@@ -690,10 +691,11 @@ mod tests {
     #[tokio::test]
     async fn test_serialize_dynamic_rejects_unknown_union_type_id_in_row() {
         let mismatched_data_type = DataType::Union(
-            UnionFields::new([5_i8, 6_i8], vec![
+            UnionFields::try_new([5_i8, 6_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, true),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         );
         let mut writer = Cursor::new(Vec::new());
@@ -765,10 +767,11 @@ mod tests {
     #[test]
     fn test_serialize_dynamic_sync_rejects_unknown_union_type_id_in_row() {
         let mismatched_data_type = DataType::Union(
-            UnionFields::new([5_i8, 6_i8], vec![
+            UnionFields::try_new([5_i8, 6_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, true),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         );
         let mut writer = Vec::new();

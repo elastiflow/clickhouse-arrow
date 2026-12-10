@@ -69,7 +69,8 @@ impl ClientMetadata {
     /// Helper function to provide settings for compression
     pub(crate) fn compression_settings(self) -> Settings {
         match self.compression {
-            CompressionMethod::None | CompressionMethod::LZ4 => Settings::default(),
+            CompressionMethod::None => Settings::default(),
+            CompressionMethod::LZ4 => vec![("network_compression_method", "lz4")].into(),
             CompressionMethod::ZSTD => vec![
                 ("network_compression_method", "zstd"),
                 ("network_zstd_compression_level", "1"),

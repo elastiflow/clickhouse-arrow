@@ -787,7 +787,7 @@ mod tests {
             Arc::new(Field::new(
                 MAP_FIELD_NAME,
                 DataType::Struct(Fields::from(vec![
-                    Field::new("key", DataType::Utf8, true),
+                    Field::new("key", DataType::Utf8, false),
                     Field::new("value", DataType::Int32, true),
                 ])),
                 false,
@@ -809,6 +809,28 @@ mod tests {
         assert_eq!(values, &Int32Array::from(vec![1, 2, 3, 4, 5]));
         assert_eq!(map_array.offsets().iter().copied().collect::<Vec<i32>>(), vec![0, 2, 3, 5]);
         assert_eq!(map_array.nulls(), None);
+    }
+
+    #[tokio::test]
+    async fn test_deserialize_map_rejects_nullable_key_field() {
+        let data_type = DataType::Map(
+            Arc::new(Field::new(
+                MAP_FIELD_NAME,
+                DataType::Struct(Fields::from(vec![
+                    Field::new("key", DataType::Utf8, true),
+                    Field::new("value", DataType::Int32, false),
+                ])),
+                false,
+            )),
+            false,
+        );
+        let type_ = Type::Map(Box::new(Type::String), Box::new(Type::Int32));
+        let mut builder = TypedBuilder::try_new(&type_, &data_type).unwrap();
+        let mut reader = Cursor::new(vec![]);
+        let error = deserialize_for_test(&type_, &mut builder, &mut reader, &data_type, 0, &[])
+            .await
+            .unwrap_err();
+        assert!(error.to_string().contains("map keys must be non-nullable"));
     }
 
     /// Tests deserialization of `Int32` array with zero rows.
