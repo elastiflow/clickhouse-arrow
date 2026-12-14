@@ -255,11 +255,12 @@ mod tests {
 
     fn variant_data_type() -> DataType {
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8, 2_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8, 2_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
                 Field::new("Nothing", DataType::Null, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         )
     }
@@ -394,7 +395,8 @@ mod tests {
     async fn test_deserialize_variant_rejects_empty_variants() {
         let type_hint = Type::Variant(vec![]);
         let data_type = DataType::Union(
-            UnionFields::new([0_i8], vec![Field::new("Nothing", DataType::Null, false)]),
+            UnionFields::try_new([0_i8], vec![Field::new("Nothing", DataType::Null, false)])
+                .unwrap(),
             UnionMode::Dense,
         );
         let mut builder = TypedBuilder::try_new(&type_hint, &data_type).unwrap();
@@ -420,10 +422,11 @@ mod tests {
     async fn test_deserialize_variant_rejects_union_child_count_mismatch() {
         let type_hint = variant_type();
         let data_type = DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         );
         let mut builder = TypedBuilder::try_new(&type_hint, &data_type).unwrap();
@@ -647,10 +650,11 @@ mod tests {
         let type_hint = variant_type();
         let data_type = variant_data_type();
         let builder_data_type = DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         );
         let mut builder = TypedBuilder::try_new(&type_hint, &builder_data_type).unwrap();

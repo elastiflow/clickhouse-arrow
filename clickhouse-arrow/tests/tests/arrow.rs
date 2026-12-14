@@ -67,10 +67,11 @@ pub async fn test_round_trip_extended_dynamic_only(ch: Arc<ClickHouseContainer>)
     let dynamic_field = Field::new(
         "dynamic_col",
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         ),
         false,
@@ -132,10 +133,11 @@ pub async fn test_round_trip_extended_dynamic_variant(ch: Arc<ClickHouseContaine
     let dynamic_field = Field::new(
         "dynamic_col",
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         ),
         false,
@@ -143,11 +145,12 @@ pub async fn test_round_trip_extended_dynamic_variant(ch: Arc<ClickHouseContaine
     let variant_field = Field::new(
         "variant_col",
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8, 2_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8, 2_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
                 Field::new("Nothing", DataType::Null, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         ),
         false,

@@ -1685,7 +1685,7 @@ mod tests {
             133_u8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
             255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, // -123
         ];
-        let column = Arc::new(FixedSizeBinaryArray::from(vec![val])) as ArrayRef;
+        let column = Arc::new(FixedSizeBinaryArray::try_from(vec![val]).unwrap()) as ArrayRef;
         let field = Field::new("bin", DataType::FixedSizeBinary(32), false);
         let mut writer = MockWriter::new();
         serialize_async(&Type::Int256, &mut writer, &column, field.data_type()).await.unwrap();
@@ -1702,7 +1702,7 @@ mod tests {
             133_u8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
             255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
         ];
-        let column = Arc::new(FixedSizeBinaryArray::from(vec![val])) as ArrayRef;
+        let column = Arc::new(FixedSizeBinaryArray::try_from(vec![val]).unwrap()) as ArrayRef;
         let field = Field::new("bin", DataType::FixedSizeBinary(32), false);
         let mut writer = MockWriter::new();
         let result = serialize_async(&Type::Int256, &mut writer, &column, field.data_type()).await;

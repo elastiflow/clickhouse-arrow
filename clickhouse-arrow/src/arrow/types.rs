@@ -405,6 +405,12 @@ pub(crate) fn arrow_to_ch_type(
                 ));
             };
 
+            if key_field.is_nullable() {
+                return Err(Error::ArrowDeserialize(
+                    "Arrow map keys must be non-nullable".into(),
+                ));
+            }
+
             let key_type = arrow_to_ch_type(
                 key_field.data_type(),
                 key_field.is_nullable(),
@@ -662,7 +668,7 @@ pub fn ch_to_arrow_type(
                 .collect::<Result<Vec<_>>>()?;
 
             let type_ids = (0..fields.len()).map(|i| i as i8).collect::<Vec<_>>();
-            DataType::Union(UnionFields::new(type_ids, fields), UnionMode::Dense)
+            DataType::Union(UnionFields::try_new(type_ids, fields)?, UnionMode::Dense)
         }
         #[cfg(feature = "extended-types")]
         Type::Dynamic { .. } => {
@@ -677,7 +683,7 @@ pub fn ch_to_arrow_type(
                     .collect::<Result<_>>()?;
 
                 let type_ids = (0..fields.len()).map(|i| i as i8).collect::<Vec<_>>();
-                DataType::Union(UnionFields::new(type_ids, fields), UnionMode::Dense)
+                DataType::Union(UnionFields::try_new(type_ids, fields)?, UnionMode::Dense)
             } else {
                 DataType::Union(UnionFields::empty(), UnionMode::Dense)
             }
@@ -1141,10 +1147,11 @@ mod tests {
             ch_to_arrow_type(&Type::Dynamic { max_types: 8 }, None, Some(&hinted)).unwrap(),
             (
                 DataType::Union(
-                    UnionFields::new([0_i8, 1_i8], [
+                    UnionFields::try_new([0_i8, 1_i8], [
                         Field::new("String", DataType::Binary, false),
                         Field::new("UInt64", DataType::UInt64, false),
-                    ],),
+                    ],)
+                    .unwrap(),
                     UnionMode::Dense,
                 ),
                 false,
@@ -1200,6 +1207,23 @@ mod tests {
             ch_type,
             Type::Map(Box::new(Type::String), Box::new(Type::Nullable(Box::new(Type::Int32))))
         );
+    }
+
+    #[test]
+    fn test_arrow_to_ch_type_rejects_nullable_map_key() {
+        let map_type = DataType::Map(
+            Arc::new(Field::new(
+                MAP_FIELD_NAME,
+                DataType::Struct(Fields::from(vec![
+                    Field::new(STRUCT_KEY_FIELD_NAME, DataType::Utf8, true),
+                    Field::new(STRUCT_VALUE_FIELD_NAME, DataType::Int32, false),
+                ])),
+                false,
+            )),
+            false,
+        );
+        let error = arrow_to_ch_type(&map_type, false, None).unwrap_err();
+        assert!(error.to_string().contains("map keys must be non-nullable"));
     }
 
     /// Tests `ch_to_arrow_type` for `Nullable(Map(String, Int32))` to ensure round-trip

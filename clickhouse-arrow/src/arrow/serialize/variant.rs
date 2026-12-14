@@ -217,11 +217,12 @@ mod tests {
 
     fn variant_data_type() -> DataType {
         DataType::Union(
-            UnionFields::new([0_i8, 1_i8, 2_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8, 2_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
                 Field::new("Nothing", DataType::Null, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         )
     }
@@ -296,7 +297,8 @@ mod tests {
     #[test]
     fn test_variant_schema_parse_rejects_non_dense_union() {
         let data_type = DataType::Union(
-            UnionFields::new([0_i8], vec![Field::new("Int32", DataType::Int32, false)]),
+            UnionFields::try_new([0_i8], vec![Field::new("Int32", DataType::Int32, false)])
+                .unwrap(),
             UnionMode::Sparse,
         );
         let Err(error) = VariantSchema::parse(&Type::Variant(vec![Type::Int32]), &data_type) else {
@@ -308,7 +310,8 @@ mod tests {
     #[test]
     fn test_variant_schema_parse_rejects_empty_variant_list() {
         let data_type = DataType::Union(
-            UnionFields::new([0_i8], vec![Field::new("Nothing", DataType::Null, false)]),
+            UnionFields::try_new([0_i8], vec![Field::new("Nothing", DataType::Null, false)])
+                .unwrap(),
             UnionMode::Dense,
         );
         let Err(error) = VariantSchema::parse(&Type::Variant(vec![]), &data_type) else {
@@ -320,10 +323,11 @@ mod tests {
     #[test]
     fn test_variant_schema_parse_rejects_child_count_mismatch() {
         let data_type = DataType::Union(
-            UnionFields::new([0_i8, 1_i8], vec![
+            UnionFields::try_new([0_i8, 1_i8], vec![
                 Field::new("Int32", DataType::Int32, false),
                 Field::new("String", DataType::Utf8, false),
-            ]),
+            ])
+            .unwrap(),
             UnionMode::Dense,
         );
         let Err(error) =
@@ -339,10 +343,11 @@ mod tests {
         let schema = VariantSchema::parse(
             &Type::Variant(vec![Type::Int32]),
             &DataType::Union(
-                UnionFields::new([7_i8, 8_i8], vec![
+                UnionFields::try_new([7_i8, 8_i8], vec![
                     Field::new("Int32", DataType::Int32, false),
                     Field::new("Nothing", DataType::Null, false),
-                ]),
+                ])
+                .unwrap(),
                 UnionMode::Dense,
             ),
         )
